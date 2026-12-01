@@ -1,5 +1,5 @@
 import { Dialog } from '@videojs/react'
-import { type ReactNode, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 export default function ModalShell({
@@ -16,6 +16,20 @@ export default function ModalShell({
   children: ReactNode
 }) {
   const pressedOutside = useRef(false)
+
+  // Keep the page behind the dialog from scrolling. If the page had a scrollbar, keep its space so
+  // the page doesn't shift sideways when the scrollbar is hidden.
+  useEffect(() => {
+    if (!open) return
+    const root = document.documentElement
+    const hadScrollbar = window.innerWidth > root.clientWidth
+    root.style.overflow = 'hidden'
+    if (hadScrollbar) root.style.scrollbarGutter = 'stable'
+    return () => {
+      root.style.overflow = ''
+      root.style.scrollbarGutter = ''
+    }
+  }, [open])
 
   return (
     <Dialog.Root open={open} onOpenChange={next => !next && onClose()}>
