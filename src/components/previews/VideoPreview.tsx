@@ -6,7 +6,7 @@ import { useI18n } from '../../i18n'
 import type { DriveFile } from '../../types'
 
 import { labelAudioTracks } from '../../utils/audioTrackNames'
-import { directFileUrl, rawFileUrl, thumbnailUrl, tracksUrl } from '../../utils/driveUrls'
+import { directFileUrl, fileVersion, rawFileUrl, thumbnailUrl, tracksUrl } from '../../utils/driveUrls'
 import { getExtension, stripExtension } from '../../utils/fileType'
 import { getBaseUrl } from '../../utils/getBaseUrl'
 import type { Mp4Probe } from '../../utils/mp4'
@@ -278,7 +278,7 @@ const VideoPreview: FC<{ file: DriveFile }> = ({ file }) => {
   const [measured, setMeasured] = useState<{ url: string; width: number; height: number }>()
   const [mpegts, setMpegts] = useState<{ player?: any; error?: Error }>()
 
-  const thumbnail = thumbnailUrl(asPath, 'large', hashedToken)
+  const thumbnail = thumbnailUrl(asPath, 'large', hashedToken, fileVersion(file))
   const subtitle = rawFileUrl(`${stripExtension(asPath)}.vtt`, hashedToken)
   const videoUrl = rawFileUrl(asPath, hashedToken)
   const playbackUrl = directFileUrl(file, asPath, hashedToken)
@@ -286,7 +286,7 @@ const VideoPreview: FC<{ file: DriveFile }> = ({ file }) => {
   const extension = getExtension(file.name)
   const isFlv = extension === 'flv'
   const probeUrl = mp4Extensions.has(extension)
-    ? tracksUrl(asPath, hashedToken, file.file?.hashes?.contentHash || String(file.size))
+    ? tracksUrl(asPath, hashedToken, fileVersion(file) || String(file.size))
     : undefined
 
   useEffect(() => {

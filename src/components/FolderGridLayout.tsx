@@ -3,7 +3,7 @@ import { memo, useState } from 'react'
 import { useI18n } from '../i18n'
 import type { DriveItem } from '../types'
 import { getItemPath } from '../utils/drivePath'
-import { thumbnailUrl } from '../utils/driveUrls'
+import { fileVersion, thumbnailUrl } from '../utils/driveUrls'
 import { formatModifiedDateTime } from '../utils/fileDetails'
 import { getStoredToken } from '../utils/protectedRouteHandler'
 import { useItemHover } from '../utils/useItemHover'
@@ -20,7 +20,7 @@ import {
 const GridItem = memo(function GridItem({ c, path }: { c: DriveItem; path: string }) {
   // We use the generated medium thumbnail for rendering preview images (excluding folders)
   const hashedToken = getStoredToken(path)
-  const thumbnail = 'folder' in c ? null : thumbnailUrl(path, 'medium', hashedToken)
+  const thumbnail = 'folder' in c ? null : thumbnailUrl(path, 'medium', hashedToken, fileVersion(c))
 
   // Some thumbnails are broken, so we check for onerror event in the image component
   const [brokenThumbnail, setBrokenThumbnail] = useState(false)

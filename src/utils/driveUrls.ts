@@ -1,4 +1,7 @@
-import type { DriveFile } from '../types'
+import type { DriveFile, DriveItem } from '../types'
+
+/** The file's content hash. It changes whenever the file does, so URLs that carry it never go stale. */
+export const fileVersion = (item: DriveItem): string | undefined => item.file?.hashes?.contentHash
 
 type ThumbnailSize = 'large' | 'medium' | 'small'
 
@@ -18,8 +21,11 @@ export function tracksUrl(path: string, token?: string | null, version?: string)
   return appendProtectedToken(`/api/tracks/?path=${path}${version ? `&v=${encodeURIComponent(version)}` : ''}`, token)
 }
 
-export function thumbnailUrl(path: string, size: ThumbnailSize, token?: string | null): string {
-  return appendProtectedToken(`/api/thumbnail/?path=${path}&size=${size}`, token)
+export function thumbnailUrl(path: string, size: ThumbnailSize, token?: string | null, version?: string): string {
+  return appendProtectedToken(
+    `/api/thumbnail/?path=${path}&size=${size}${version ? `&v=${encodeURIComponent(version)}` : ''}`,
+    token,
+  )
 }
 
 export function directFileUrl(file: DriveFile, fallbackPath: string, token?: string | null, baseUrl = ''): string {

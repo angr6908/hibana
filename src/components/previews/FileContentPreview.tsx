@@ -13,11 +13,14 @@ import { DownloadFooter, PreviewContainer } from './Containers'
  */
 export default function FileContentPreview({
   path,
+  version,
   standalone = true,
   footer,
   children,
 }: {
   path?: string
+  /** The file's content hash. It changes when the file does, so an edited file is fetched afresh. */
+  version?: string
   /** When embedded in a listing (e.g. a README), skip the sticky footer. */
   standalone?: boolean
   footer?: (content: string) => ReactNode
@@ -25,7 +28,10 @@ export default function FileContentPreview({
 }) {
   const { asPath, hashedToken } = useCurrentPathToken()
   const { t } = useI18n()
-  const { response: content, error, validating } = useFileContent(rawFileUrl(path ?? asPath, hashedToken, '', true))
+  const url = rawFileUrl(path ?? asPath, hashedToken, '', true)
+  const { response: content, error, validating } = useFileContent(
+    version ? `${url}&v=${encodeURIComponent(version)}` : url,
+  )
 
   if (error) {
     return (

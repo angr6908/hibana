@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import { useI18n } from '../i18n'
 import type { DriveFile, DriveItem } from '../types'
 import { basename, getItemPath, type QueryMap, queryToPath } from '../utils/drivePath'
-import { rawFileUrl } from '../utils/driveUrls'
+import { fileVersion, rawFileUrl } from '../utils/driveUrls'
 import { useProtectedSWR } from '../utils/fetchWithSWR'
 import { type FileCategory, getFileCategory } from '../utils/fileType'
 import { getStoredToken } from '../utils/protectedRouteHandler'
@@ -50,7 +50,7 @@ type PreviewRenderer = (file: DriveFile, path: string) => ReactElement
 
 const previewRenderers: Partial<Record<FileCategory, PreviewRenderer>> = {
   image: file => <ImagePreview file={file} />,
-  text: () => <TextPreview />,
+  text: file => <TextPreview version={fileVersion(file)} />,
   code: file => <CodePreview file={file} />,
   markdown: (file, path) => <MarkdownPreview file={file} path={path} />,
   video: file => <VideoPreview file={file} />,
@@ -58,7 +58,7 @@ const previewRenderers: Partial<Record<FileCategory, PreviewRenderer>> = {
   pdf: file => <PDFPreview file={file} />,
   office: file => <OfficePreview file={file} />,
   epub: file => <EPUBPreview file={file} />,
-  url: () => <URLPreview />,
+  url: file => <URLPreview version={fileVersion(file)} />,
 }
 
 const renderFilePreview = (file: DriveFile, path: string) => {

@@ -6,7 +6,7 @@ import { type FC, useEffect, useState } from 'react'
 
 import { useI18n } from '../../i18n'
 import type { DriveFile } from '../../types'
-import { directFileUrl, thumbnailUrl } from '../../utils/driveUrls'
+import { directFileUrl, fileVersion, thumbnailUrl } from '../../utils/driveUrls'
 import { getExtension } from '../../utils/fileType'
 import { readOpusCover } from '../../utils/opusCover'
 import { useCurrentPathToken } from '../../utils/useCurrentPathToken'
@@ -55,7 +55,7 @@ const Cover: FC<{ src?: string; alt: string; wide: boolean }> = ({ src, alt, wid
 const AudioPreview: FC<{ file: DriveFile }> = ({ file }) => {
   const { asPath, hashedToken } = useCurrentPathToken()
   const { locale } = useI18n()
-  const thumbnail = thumbnailUrl(asPath, 'large', hashedToken)
+  const thumbnail = thumbnailUrl(asPath, 'large', hashedToken, fileVersion(file))
   const audioUrl = directFileUrl(file, asPath, hashedToken)
   const isOpus = getExtension(file.name) === 'opus'
   const [embedded, setEmbedded] = useState<{ key: string; src: string }>()

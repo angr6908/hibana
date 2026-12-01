@@ -10,7 +10,7 @@ import 'katex/dist/katex.min.css'
 
 import type { DriveItem } from '../../types'
 import { dirname, getItemPath } from '../../utils/drivePath'
-import { rawFileUrl } from '../../utils/driveUrls'
+import { fileVersion, rawFileUrl } from '../../utils/driveUrls'
 import { getStoredToken } from '../../utils/protectedRouteHandler'
 import FileContentPreview from './FileContentPreview'
 
@@ -75,7 +75,11 @@ const MarkdownPreview: FC<{
   }, [parentPath])
 
   return (
-    <FileContentPreview path={standalone ? path : getItemPath(path, file.name)} standalone={standalone}>
+    <FileContentPreview
+      path={standalone ? path : getItemPath(path, file.name)}
+      version={fileVersion(file)}
+      standalone={standalone}
+    >
       {content => (
         <div className="markdown-body">
           {/* Using rehypeRaw to render HTML inside Markdown is potentially dangerous, use under safe environments. (#18) */}

@@ -11,10 +11,11 @@ const parseDotUrl = (content: string): string | undefined => {
     ?.split('=')[1]
 }
 
-const URLPreview: FC = () => {
+const URLPreview: FC<{ version?: string }> = ({ version }) => {
   const { t } = useI18n()
   return (
     <TextPreview
+      version={version}
       footer={content => (
         <DownloadButton
           onClickCallback={() => window.open(parseDotUrl(content) ?? '')}

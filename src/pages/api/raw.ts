@@ -14,7 +14,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!authorized) return
 
   try {
-    const { metadata, link } = await getTemporaryLink(dropboxPath(authorized.path))
+    const { metadata, link } = await getTemporaryLink(dropboxPath(authorized.path), req.query.v)
 
     const { proxy } = req.query
     if ((proxy === 'true' || proxy === '1') && (metadata.size ?? 0) < 4 << 20) {

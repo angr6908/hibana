@@ -202,12 +202,47 @@ export async function listFolder(path: string): Promise<DriveItem[]> {
 
 export type TemporaryLink = { metadata: DropboxEntry; link: string }
 
-// Links stay valid for 4 hours; reuse them for 2 so a handed-out link still has time left.
-const linkCache = ttlCache<TemporaryLink>(2 * 60 * 60 * 1000)
+// A link serves the file as it was when the link was made, and works for 4 hours. Dropbox is asked
+// again after a minute, as often as folder listings refresh by default, so an edited file shows up
+// as soon as a new one would. While the file is unchanged the first link is kept for up to 2 hours:
+// browsers can reuse what they downloaded, and a handed-out link still has 2 hours left.
+const linkRecheckMs = 60 * 1000
+const linkReuseMs = 2 * 60 * 60 * 1000
+const links = new Map<string, { value: TemporaryLink; madeAt: number; checkedAt: number }>()
+const linkRequests = new Map<string, Promise<TemporaryLink>>()
 
-/** File metadata plus a direct download link, in a single call. */
-export const getTemporaryLink = (path: string) =>
-  linkCache(path.toLowerCase(), () => rpc<TemporaryLink>('files/get_temporary_link', { path }))
+/**
+ * File metadata plus a direct download link, in a single call. A caller that knows the file's
+ * current content hash passes it as `version`, so a link for another version is never reused.
+ */
+export function getTemporaryLink(path: string, version?: unknown): Promise<TemporaryLink> {
+  const key = path.toLowerCase()
+  const cached = links.get(key)
+  const otherVersion = typeof version === 'string' && version !== '' && cached?.value.metadata.content_hash !== version
+  if (cached && Date.now() - cached.checkedAt < linkRecheckMs && !otherVersion) return Promise.resolve(cached.value)
+
+  const pending = linkRequests.get(key)
+  if (pending) return pending
+  const request = rpc<TemporaryLink>('files/get_temporary_link', { path })
+    .then(fresh => {
+      const now = Date.now()
+      const previous = links.get(key)
+      const unchanged =
+        previous &&
+        now - previous.madeAt < linkReuseMs &&
+        previous.value.metadata.content_hash === fresh.metadata.content_hash
+      const entry = unchanged
+        ? { value: { metadata: fresh.metadata, link: previous.value.link }, madeAt: previous.madeAt, checkedAt: now }
+        : { value: fresh, madeAt: now, checkedAt: now }
+      links.delete(key)
+      links.set(key, entry)
+      if (links.size > 1000) links.delete(links.keys().next().value as string)
+      return entry.value
+    })
+    .finally(() => linkRequests.delete(key))
+  linkRequests.set(key, request)
+  return request
+}
 
 /** True for the error Dropbox returns when a path is a file but a folder was expected, or vice versa. */
 export const isWrongItemKind = (error: unknown) =>
