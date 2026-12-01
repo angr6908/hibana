@@ -64,6 +64,8 @@ const FolderListLayout = (props: FolderLayoutProps) => {
                 href={itemPath}
                 passHref
                 prefetch={false}
+                shallow
+                scroll
                 className="col-span-full grid min-w-0 grid-cols-subgrid items-center py-2 md:col-span-3"
               >
                 <FileListItem fileContent={c} />

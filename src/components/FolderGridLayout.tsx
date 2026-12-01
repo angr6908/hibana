@@ -105,7 +105,7 @@ const FolderGridLayout = (props: FolderLayoutProps) => {
                 </div>
               )}
 
-              <Link href={itemPath} passHref prefetch={false}>
+              <Link href={itemPath} passHref prefetch={false} shallow scroll>
                 <GridItem c={c} path={itemPath} />
               </Link>
             </div>

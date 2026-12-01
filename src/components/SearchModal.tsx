@@ -43,7 +43,7 @@ function SearchResultItem({ item, onSelect }: { item: SearchItem; onSelect: () =
   const Icon = item.file ? getFileIcon(item.name) : Folder
 
   return (
-    <Link href={item.path} passHref prefetch={false} className="menu-item gap-3" onClick={onSelect}>
+    <Link href={item.path} passHref prefetch={false} shallow scroll className="menu-item gap-3" onClick={onSelect}>
       <Icon className="text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <div className="truncate font-medium">{item.name}</div>

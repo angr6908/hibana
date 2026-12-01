@@ -87,6 +87,9 @@ const Navbar = ({ brandIcons = {}, drive = false }: { brandIcons?: BrandIcons; d
         <Link
           href="/"
           passHref
+          prefetch={false}
+          shallow
+          scroll
           className={`flex items-center gap-2.5 pr-2 transition-opacity duration-(--duration-base) hover:opacity-70 ${inFolder ? 'shrink-0' : 'mr-auto min-w-0'}`}
         >
           <Image className="shrink-0" src={siteConfig.icon} alt="icon" width="24" height="24" priority />

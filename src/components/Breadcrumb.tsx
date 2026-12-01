@@ -25,6 +25,9 @@ const Breadcrumb: React.FC<{ query?: QueryMap }> = ({ query }) => {
               <Link
                 href={href}
                 passHref
+                prefetch={false}
+                shallow
+                scroll
                 className={crumbClass(i === 0)}
                 aria-current={i === 0 ? 'page' : undefined}
               >

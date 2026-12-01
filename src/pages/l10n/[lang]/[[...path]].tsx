@@ -33,6 +33,8 @@ export const getStaticPaths: GetStaticPaths = async () => ({
   fallback: 'blocking',
 })
 
+// The props depend only on the language, never the path, so links inside the drive navigate with
+// `shallow`: a click renders the new path straight away instead of first fetching its page data.
 export const getStaticProps: GetStaticProps = async ({ params }) => {
   if (!isLocale(params?.lang)) return { notFound: true }
   return { props: await getPageProps(params.lang) }
