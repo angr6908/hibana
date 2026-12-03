@@ -75,7 +75,7 @@ Each of this site's flickers showed up in only one of these situations:
   - **Options:** `--reopen` opens the URL, closes the tab, and opens it again with the same cache and storage. `--before='<js>'` sets a preference first.
   - **Repeat it:** run 5–10 times. The frame painted before hydration only shows up in some runs.
   - **Trust frames over paint timing:** Chrome's paint timing can miss a frame that the screenshots show.
-- **Test data:** the app has no Dropbox write scope, so create files through the sync folder `~/Library/CloudStorage/Dropbox/murakumo-test`. A path that doesn't exist is fine for testing the navbar alone.
+- **Test data:** the app has no Dropbox write scope, so create files through the sync folder `~/Library/CloudStorage/Dropbox/hibana-test`. A path that doesn't exist is fine for testing the navbar alone.
 
 ## Working with the user
 
