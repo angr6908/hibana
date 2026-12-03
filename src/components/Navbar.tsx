@@ -107,6 +107,8 @@ const Navbar = ({ brandIcons = {}, drive = false }: { brandIcons?: BrandIcons; d
           <span className={`${brandFont.className} truncate text-[0.9375rem] tracking-[0.01em]`}>{siteConfig.title}</span>
         </Link>
 
+        {/* The breadcrumb comes first: the search box takes the room it leaves, shrinking for a long
+            path down to its icon and label, and past that the path scrolls. */}
         {inFolder && (
           <div className="mr-auto flex min-w-0 items-center">
             <span className="select-none text-muted-foreground/50" aria-hidden="true">
@@ -118,13 +120,13 @@ const Navbar = ({ brandIcons = {}, drive = false }: { brandIcons?: BrandIcons; d
 
         <button
           type="button"
-          className="btn btn-icon sm:mr-1 sm:w-auto sm:min-w-0 sm:max-w-64 sm:flex-1 sm:justify-start sm:bg-accent sm:px-3 sm:font-normal sm:text-muted-foreground sm:hover:bg-muted"
+          className="@container btn btn-icon sm:mr-1 sm:w-auto sm:min-w-28 sm:max-w-64 sm:flex-1 sm:justify-start sm:bg-accent sm:px-3 sm:font-normal sm:text-muted-foreground sm:hover:bg-muted"
           aria-label={t('Search')}
           onClick={openSearchBox}
         >
           <Search className="size-4.5 sm:size-4" />
           <span className="hidden truncate sm:inline">{t('Search ...')}</span>
-          <span className="ml-auto hidden items-center gap-1 md:flex">
+          <span className="ml-auto hidden items-center gap-1 md:@min-[12rem]:flex">
             <kbd className="kbd">{isMac ? '⌘' : 'Ctrl'}</kbd>
             <kbd className="kbd">K</kbd>
           </span>

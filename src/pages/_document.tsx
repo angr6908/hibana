@@ -1,5 +1,6 @@
 import Document, { Head, Html, Main, NextScript } from 'next/document'
 import { defaultLocale, isLocale } from '../i18n/locales'
+import { placeBreadcrumb } from '../utils/placeBreadcrumb'
 import { serializedPublicRuntimeConfig } from '../utils/publicRuntimeConfig'
 import siteConfig from '../utils/siteConfig'
 
@@ -50,6 +51,12 @@ if(/\\.(mp4|webm|mkv|mov|avi|flv)$/i.test(apiPath)){var img=new Image();img.src=
         </Head>
         <body>
           <Main />
+          {/* Scroll the breadcrumb to its starting place before the first paint. */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(${placeBreadcrumb.toString()})(document.querySelector('[data-breadcrumb]'))`,
+            }}
+          />
           <NextScript />
         </body>
       </Html>

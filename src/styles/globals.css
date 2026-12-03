@@ -665,6 +665,51 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
+
+  /* A sideways scroller without a scrollbar fades out at an edge that has more beyond it. */
+  @supports (animation-timeline: scroll()) {
+    .scroll-fade-x {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--fade-left),
+        #000 calc(100% - var(--fade-right)),
+        transparent
+      );
+      animation: scroll-fade-x linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+
+@property --fade-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Each edge fades within the first few percent of scrolling away from it. */
+@keyframes scroll-fade-x {
+  0% {
+    --fade-left: 0px;
+    --fade-right: 1.5rem;
+  }
+  5% {
+    --fade-left: 1.5rem;
+  }
+  95% {
+    --fade-right: 1.5rem;
+  }
+  100% {
+    --fade-left: 1.5rem;
+    --fade-right: 0px;
+  }
 }
 
 *:focus,
