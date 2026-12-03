@@ -5,7 +5,7 @@ import useFileContent from '../../utils/fetchOnMount'
 import { useCurrentPathToken } from '../../utils/useCurrentPathToken'
 import FourOhFour from '../FourOhFour'
 import Loading from '../Loading'
-import { DownloadFooter, PreviewContainer } from './Containers'
+import { DownloadFooter, LoadingContainer, PreviewContainer } from './Containers'
 
 /**
  * Fetches the current file's text content and owns the error / loading / empty states that every
@@ -44,15 +44,15 @@ export default function FileContentPreview({
   const loaded = !validating && content !== ''
   return (
     <div>
-      <PreviewContainer>
-        {validating ? (
+      {validating ? (
+        <LoadingContainer>
           <Loading loadingText={t('Loading file content...')} />
-        ) : loaded ? (
-          children(content)
-        ) : (
-          <FourOhFour errorMsg={t('File is empty.')} />
-        )}
-      </PreviewContainer>
+        </LoadingContainer>
+      ) : (
+        <PreviewContainer>
+          {loaded ? children(content) : <FourOhFour errorMsg={t('File is empty.')} />}
+        </PreviewContainer>
+      )}
       {standalone && <DownloadFooter>{loaded && footer?.(content)}</DownloadFooter>}
     </div>
   )

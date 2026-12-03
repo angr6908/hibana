@@ -5,6 +5,7 @@ import type { DriveItem } from '../types'
 import { getItemPath } from '../utils/drivePath'
 import { fileVersion, thumbnailUrl } from '../utils/driveUrls'
 import { formatModifiedDateTime } from '../utils/fileDetails'
+import { hasThumbnail } from '../utils/fileType'
 import { rememberDrawn } from '../utils/pictureSize'
 import { getStoredToken } from '../utils/protectedRouteHandler'
 import { preloadOnIntent } from '../utils/preloadOnIntent'
@@ -20,9 +21,10 @@ import {
 } from './FolderControls'
 
 const GridItem = memo(function GridItem({ c, path }: { c: DriveItem; path: string }) {
-  // We use the generated medium thumbnail for rendering preview images (excluding folders)
+  // The medium thumbnail, for a file that has one; anything else shows its icon from the start.
   const hashedToken = getStoredToken(path)
-  const thumbnail = 'folder' in c ? null : thumbnailUrl(path, 'medium', hashedToken, fileVersion(c))
+  const thumbnail =
+    'folder' in c || !hasThumbnail(c.name) ? null : thumbnailUrl(path, 'medium', hashedToken, fileVersion(c))
 
   // Some thumbnails are broken, so we check for onerror event in the image component
   const [brokenThumbnail, setBrokenThumbnail] = useState(false)

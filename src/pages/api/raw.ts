@@ -19,7 +19,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const { proxy } = req.query
     if ((proxy === 'true' || proxy === '1') && (metadata.size ?? 0) < 4 << 20) {
       const { headers, data: stream } = await getStream(link)
-      res.writeHead(200, { ...Object.fromEntries(headers), 'Cache-Control': String(res.getHeader('Cache-Control')) })
+      // Content sent at an address carrying its own version is the same for good, so browsers and the
+      // CDN keep it and a page opened again reads it straight from the browser. (Only content: a
+      // redirect points at a link that expires.)
+      const versioned = !!metadata.content_hash && req.query.v === metadata.content_hash
+      const cacheControl =
+        versioned && res.getHeader('Cache-Control') !== 'no-cache'
+          ? 'public, max-age=31536000, s-maxage=31536000, immutable'
+          : String(res.getHeader('Cache-Control'))
+      res.writeHead(200, { ...Object.fromEntries(headers), 'Cache-Control': cacheControl })
       await pipeline(Readable.fromWeb(stream as NodeReadableStream), res).catch(() => {})
       return
     }

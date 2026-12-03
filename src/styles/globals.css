@@ -2,6 +2,10 @@
 @config "../../tailwind.config.ts";
 @source "../**/*.{js,ts,jsx,tsx}";
 
+/* Marks the page's head puts on <html> before its first paint (see _document). */
+@custom-variant mac (&:where([data-mac] *));
+@custom-variant grid-layout (&:where([data-layout="Grid"] *));
+
 @theme {
   --color-*: initial;
   --color-transparent: transparent;

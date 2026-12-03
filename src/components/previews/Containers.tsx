@@ -4,8 +4,13 @@ import { formatFileSummary } from '../../utils/fileDetails'
 import { stripExtension } from '../../utils/fileType'
 import DownloadButtonGroup from '../DownloadBtnGtoup'
 
-export function PreviewContainer({ children }: { children: React.ReactNode }) {
-  return <div className="surface p-3 sm:rounded-popup sm:p-4">{children}</div>
+export function PreviewContainer({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <div className={`surface p-3 sm:rounded-popup sm:p-4 ${className}`}>{children}</div>
+}
+
+/** A loading card that stays out of sight for the first moments, so a short wait shows nothing at all. */
+export function LoadingContainer({ children }: { children: React.ReactNode }) {
+  return <PreviewContainer className="show-after-wait">{children}</PreviewContainer>
 }
 
 /** The standard sticky footer every preview ends with; extra buttons render inside the button group. */

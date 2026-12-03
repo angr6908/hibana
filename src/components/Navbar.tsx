@@ -37,14 +37,9 @@ const BrandIcon = ({ icon }: { icon?: IconDefinition }) => {
 const Navbar = ({ brandIcons = {}, drive = false }: { brandIcons?: BrandIcons; drive?: boolean }) => {
   const router = useRouter()
   const { t } = useI18n()
-  const [isMac, setIsMac] = useState(false)
   const siteConfig = getPublicRuntimeConfig()
   const protectedRoutes = siteConfig.protectedRoutes
   const inFolder = drive && Array.isArray(router.query.path) && router.query.path.length > 0
-
-  useEffect(() => {
-    setIsMac(window.navigator.userAgent.includes('Mac OS'))
-  }, [])
 
   const [tokenPresent, setTokenPresent] = useState(false)
   const [tokenDialogOpen, setTokenDialogOpen] = useState<boolean>()
@@ -64,7 +59,7 @@ const Navbar = ({ brandIcons = {}, drive = false }: { brandIcons?: BrandIcons; d
 
   useEffect(() => {
     const handleSearchHotkey = (event: KeyboardEvent) => {
-      const modifierPressed = isMac ? event.metaKey : event.ctrlKey
+      const modifierPressed = document.documentElement.hasAttribute('data-mac') ? event.metaKey : event.ctrlKey
       if (!modifierPressed || event.key.toLowerCase() !== 'k') return
 
       event.preventDefault()
@@ -73,7 +68,7 @@ const Navbar = ({ brandIcons = {}, drive = false }: { brandIcons?: BrandIcons; d
 
     window.addEventListener('keydown', handleSearchHotkey)
     return () => window.removeEventListener('keydown', handleSearchHotkey)
-  }, [openSearchBox, isMac])
+  }, [openSearchBox])
 
   useEffect(() => {
     setTokenPresent(protectedRoutes.some(r => Object.hasOwn(localStorage, r)))
@@ -127,7 +122,10 @@ const Navbar = ({ brandIcons = {}, drive = false }: { brandIcons?: BrandIcons; d
           <Search className="size-4.5 sm:size-4" />
           <span className="hidden truncate sm:inline">{t('Search ...')}</span>
           <span className="ml-auto hidden items-center gap-1 md:@min-[12rem]:flex">
-            <kbd className="kbd">{isMac ? '⌘' : 'Ctrl'}</kbd>
+            <kbd className="kbd">
+              <span className="mac:hidden">Ctrl</span>
+              <span className="hidden mac:inline">⌘</span>
+            </kbd>
             <kbd className="kbd">K</kbd>
           </span>
         </button>

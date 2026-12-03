@@ -125,3 +125,9 @@ export function stripExtension(fileName: string): string {
 export function getFileCategory(fileName: string): FileCategory | undefined {
   return extensionCategory[getExtension(fileName)]
 }
+
+// Dropbox renders thumbnails for images, videos and PDFs; anything else (audio covers, documents) has none.
+const thumbnailable =
+  /\.(jpe?g|png|gif|webp|bmp|tiff?|ppm|heic|heif|mp4|m4v|mov|webm|mkv|avi|wmv|flv|3gp|mpe?g|mts|m2ts|pdf)$/i
+
+export const hasThumbnail = (name: string) => thumbnailable.test(name)

@@ -2,15 +2,11 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 
 import { authorizePath, sendDriveError } from '../../utils/apiRoute'
 import { contentDownload, dropboxPath } from '../../utils/dropboxApi'
+import { hasThumbnail } from '../../utils/fileType'
 
 // `screen` is the picture at a size that stays sharp anywhere the preview shows it, a fraction of
 // the original's bytes.
 const sizes = { small: 'w128h128', medium: 'w480h320', large: 'w1024h768', screen: 'w2048h1536' } as const
-
-// Dropbox renders thumbnails for images, videos and PDFs; anything else (audio covers, documents)
-// is answered locally so it doesn't spend an API call on a guaranteed failure.
-const thumbnailable =
-  /\.(jpe?g|png|gif|webp|bmp|tiff?|ppm|heic|heif|mp4|m4v|mov|webm|mkv|avi|wmv|flv|3gp|mpe?g|mts|m2ts|pdf)$/i
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { size = 'medium' } = req.query
@@ -22,7 +18,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const authorized = await authorizePath(req, res)
   if (!authorized) return
 
-  if (!thumbnailable.test(authorized.path)) {
+  // A file without one is answered here, so it doesn't spend an API call on a guaranteed failure.
+  if (!hasThumbnail(authorized.path)) {
     res.setHeader('Cache-Control', 'public, max-age=3600')
     res.status(404).json({ error: "The item doesn't have a valid thumbnail." })
     return

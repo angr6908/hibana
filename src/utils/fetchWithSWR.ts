@@ -4,6 +4,7 @@ import type { DriveResponse } from '../types'
 
 import { driveListUrl } from './driveUrls'
 import { getStoredToken } from './protectedRouteHandler'
+import { useRememberedFolder } from './rememberedFolders'
 
 const immutableOptions = {
   // Each folder is cached by key, so an already-visited folder renders instantly on return (no
@@ -84,6 +85,9 @@ async function request(url: string, token?: string): Promise<any> {
 
 export function useProtectedSWR(path: string = '') {
   const hashedToken = getStoredToken(path)
-  const { data, error } = useSWR<DriveResponse>([driveListUrl(path), hashedToken], fetcher, immutableOptions)
-  return { data, error, hashedToken }
+  const url = driveListUrl(path)
+  const { data, error } = useSWR<DriveResponse>([url, hashedToken], fetcher, immutableOptions)
+  // A folder this browser opened before shows its last listing until the fresh one arrives.
+  const remembered = useRememberedFolder(hashedToken ? null : url, data)
+  return { data: data ?? (error ? undefined : remembered), error, hashedToken }
 }

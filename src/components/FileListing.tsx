@@ -23,15 +23,15 @@ import {
   downloadUrl,
   traverseFolder,
 } from './MultiFileDownloader'
-import { PreviewContainer } from './previews/Containers'
+import { LoadingContainer, PreviewContainer } from './previews/Containers'
 import { useLayout } from './SwitchLayout'
 
 const PreviewLoading = () => {
   const { t } = useI18n()
   return (
-    <PreviewContainer>
+    <LoadingContainer>
       <Loading loadingText={t('Loading ...')} />
-    </PreviewContainer>
+    </LoadingContainer>
   )
 }
 
@@ -135,11 +135,7 @@ const FileListing: FC<{ query?: QueryMap }> = ({ query }) => {
   }
   if (!data) {
     if (getFileCategory(basename(path)) === 'image') return <PictureLoading />
-    return (
-      <PreviewContainer>
-        <Loading loadingText={t('Loading ...')} />
-      </PreviewContainer>
-    )
+    return <PreviewLoading />
   }
 
   if (folderView) {

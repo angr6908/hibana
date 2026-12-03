@@ -24,12 +24,18 @@ class MyDocument extends Document {
             promise (see consumeListPrefetch), so the exact same request just starts sooner — no
             change to caching, freshness, or server load. Skipped for protected routes (their request
             needs a client token this early script can't hash). For a video it also starts the poster,
-            which needs no file version (see earlyPoster in VideoPreview). These scripts come before
-            every stylesheet: a browser holds back a script until the stylesheets above it have loaded.
+            which needs no file version (see earlyPoster in VideoPreview). First it marks the page with
+            the visitor's platform and chosen layout, which the server can't know, so the navbar shows
+            the right shortcut key and layout from its first paint (see the mac and grid-layout
+            variants in globals.css). These scripts come before every stylesheet: a browser holds back
+            a script until the stylesheets above it have loaded.
           */}
           <script
             dangerouslySetInnerHTML={{
               __html: `(function(){try{
+var d=document.documentElement;
+if(/Mac OS/.test(navigator.userAgent))d.setAttribute('data-mac','');
+try{if(JSON.parse(localStorage.getItem('preferredLayout')||'{}').name==='Grid')d.setAttribute('data-layout','Grid')}catch(e){}
 var p=location.pathname;
 var apiPath='/'+p.split('/').filter(Boolean).map(function(s){return encodeURIComponent(decodeURIComponent(s))}).join('/');
 var routes=(window.__HIBANA_PUBLIC_CONFIG__||{}).protectedRoutes||[];
