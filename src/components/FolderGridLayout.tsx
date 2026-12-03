@@ -5,7 +5,9 @@ import type { DriveItem } from '../types'
 import { getItemPath } from '../utils/drivePath'
 import { fileVersion, thumbnailUrl } from '../utils/driveUrls'
 import { formatModifiedDateTime } from '../utils/fileDetails'
+import { rememberDrawn } from '../utils/pictureSize'
 import { getStoredToken } from '../utils/protectedRouteHandler'
+import { preloadOnIntent } from '../utils/preloadOnIntent'
 import { useItemHover } from '../utils/useItemHover'
 import {
   Checkbox,
@@ -35,6 +37,7 @@ const GridItem = memo(function GridItem({ c, path }: { c: DriveItem; path: strin
             alt={c.name}
             loading="lazy"
             decoding="async"
+            onLoad={event => rememberDrawn(event.currentTarget)}
             onError={() => setBrokenThumbnail(true)}
           />
         ) : (
@@ -105,7 +108,14 @@ const FolderGridLayout = (props: FolderLayoutProps) => {
                 </div>
               )}
 
-              <Link href={itemPath} passHref prefetch={false} shallow scroll>
+              <Link
+                href={itemPath}
+                passHref
+                prefetch={false}
+                shallow
+                scroll
+                {...(c.folder ? {} : preloadOnIntent(itemPath))}
+              >
                 <GridItem c={c} path={itemPath} />
               </Link>
             </div>

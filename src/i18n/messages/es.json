@@ -51,6 +51,7 @@
   "Error: {{message}}": "Error: {{message}}",
   "Search failed.": "La búsqueda falló.",
   "Nothing here.": "No hay nada aquí.",
+  "This folder is empty.": "Esta carpeta está vacía.",
   "Search": "Buscar",
   "Loading EPUB ...": "Cargando EPUB ...",
   "Loading FLV extension...": "Cargando extensión FLV...",

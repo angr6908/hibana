@@ -50,6 +50,7 @@
   "Error: {{message}}": "Kesalahan: {{message}}",
   "Search failed.": "Pencarian gagal.",
   "Nothing here.": "Tidak ada apa-apa di sini.",
+  "This folder is empty.": "Folder ini kosong.",
   "Search": "Cari",
   "Loading EPUB ...": "Memuat EPUB ...",
   "Loading FLV extension...": "Memuat ekstensi FLV...",

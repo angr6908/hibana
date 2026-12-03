@@ -28,8 +28,34 @@ function consumeListPrefetch(url: string, token?: string): Promise<any> | null {
   return pf.promise as Promise<any>
 }
 
+// Drive data loaded ahead of a visit (see preloadDrivePath), by URL and token. A hover is followed by
+// a click within moments; a preload older than this is fetched again, so a page still shows an edited
+// file within a minute and never gets a download link that has since expired.
+const preloads = new Map<string, { at: number; request: Promise<any> }>()
+const preloadLifetime = 30_000
+
+function consumePreload(url: string, token?: string): Promise<any> | null {
+  const key = `${url} ${token ?? ''}`
+  const preload = preloads.get(key)
+  if (!preload) return null
+  preloads.delete(key)
+  return Date.now() - preload.at < preloadLifetime ? preload.request : null
+}
+
+/** Starts loading a drive path's data ahead of a visit; the visit's fetch adopts it. */
+export function preloadDrivePath(path: string) {
+  const url = driveListUrl(path)
+  const token = getStoredToken(path) ?? undefined
+  const key = `${url} ${token ?? ''}`
+  const known = preloads.get(key)
+  if (known && Date.now() - known.at < preloadLifetime) return
+  const loading = request(url, token)
+  loading.catch(() => {}) // A failed preload is simply fetched again on the visit.
+  preloads.set(key, { at: Date.now(), request: loading })
+}
+
 export async function fetcher([url, token]: [url: string, token?: string]): Promise<any> {
-  const prefetched = consumeListPrefetch(url, token)
+  const prefetched = consumeListPrefetch(url, token) ?? consumePreload(url, token)
   if (prefetched) {
     try {
       return await prefetched
@@ -38,7 +64,10 @@ export async function fetcher([url, token]: [url: string, token?: string]): Prom
       // real status/error still reaches SWR (401 -> password prompt, 404 -> not found, etc.).
     }
   }
+  return request(url, token)
+}
 
+async function request(url: string, token?: string): Promise<any> {
   try {
     const headers = token ? { 'hibana-token': token } : undefined
     const response = await fetch(url, { headers })

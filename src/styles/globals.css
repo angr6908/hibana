@@ -53,8 +53,9 @@
     --duration-base: 150ms;
     --duration-slow: 200ms;
     --duration-slower: 250ms;
-    --duration-dialog: 350ms;
-    --delay-dialog: 100ms;
+    --duration-dialog: 200ms;
+    --duration-dialog-exit: 120ms;
+    --ease-swift: cubic-bezier(0.16, 1, 0.3, 1);
 
     --hidden-scale: 0.95;
     --hidden-popup-scale: 0.95;
@@ -126,7 +127,7 @@
       --duration-slow: var(--duration-instant);
       --duration-slower: var(--duration-instant);
       --duration-dialog: var(--duration-instant);
-      --delay-dialog: 0s;
+      --duration-dialog-exit: var(--duration-instant);
       --hidden-scale: 1;
       --hidden-popup-scale: 1;
       --hidden-popup-blur: 0px;
@@ -454,7 +455,7 @@
     position: fixed;
     inset: 0;
     z-index: 50;
-    transition: opacity var(--duration-dialog) var(--ease-out) var(--delay-dialog);
+    transition: opacity var(--duration-dialog) var(--ease-swift);
   }
 
   .dialog-backdrop {
@@ -480,13 +481,13 @@
     padding: calc(var(--spacing) * 3);
     font-size: var(--text-control);
     line-height: 1.5;
-    transition: scale var(--duration-dialog) var(--ease-out) var(--delay-dialog);
+    transition: scale var(--duration-dialog) var(--ease-swift);
   }
 
   :is(.dialog-backdrop, .dialog-layer)[data-ending-style],
   .dialog-layer[data-ending-style] .dialog-panel {
-    transition-delay: 0s;
-    transition-duration: var(--duration-slower);
+    transition-duration: var(--duration-dialog-exit);
+    transition-timing-function: var(--ease-in-out);
   }
 
   :is(.dialog-backdrop, .dialog-layer):is([data-starting-style], [data-ending-style]) {
@@ -495,6 +496,17 @@
 
   .dialog-layer:is([data-starting-style], [data-ending-style]) .dialog-panel {
     scale: var(--hidden-popup-scale);
+  }
+
+  /* Appears only once a wait has gone on long enough to notice, so a short one shows nothing. */
+  .show-after-wait {
+    animation: show-after-wait 0s 300ms both;
+  }
+
+  @keyframes show-after-wait {
+    from {
+      visibility: hidden;
+    }
   }
 
   .dialog-content {

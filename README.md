@@ -41,14 +41,17 @@ SITE_LINKS="[]"
 MAX_ITEMS="100"
 ALLOW_CRAWLERS="false"
 DATETIME_FORMAT="YYYY-MM-DD HH:mm:ss"
-GOOGLE_FONT_SANS="Inter"
-GOOGLE_FONT_MONO="Fira Mono"
-GOOGLE_FONT_LINKS='["https://fonts.googleapis.com/css2?family=Fira+Mono&family=Inter:wght@400..700&display=swap"]'
+GOOGLE_FONT_SANS=""
+GOOGLE_FONT_MONO=""
+GOOGLE_FONT_LINKS="[]"
 ```
 
 - `BASE_DIRECTORY`: the Dropbox folder to serve, e.g. `/Public`.
 - `PROTECTED_ROUTES`: folders that need a password, e.g. `["/Private"]`. Put the password in a file named
   `.password` inside each one.
+- `GOOGLE_FONT_SANS`, `GOOGLE_FONT_MONO`, `GOOGLE_FONT_LINKS`: leave them empty for the built-in Inter and Fira Mono,
+  which the site serves itself, so pages never wait on Google. To use other Google fonts, name them and give their
+  stylesheet link, e.g. `GOOGLE_FONT_SANS="Roboto"` and `GOOGLE_FONT_LINKS='["https://fonts.googleapis.com/css2?family=Roboto&display=swap"]'`.
 - `SITE_FOOTER`: custom footer HTML. Leave it empty for the default "Powered by hibana.", which is translated.
 - `MAX_ITEMS`: the most search results to return.
 - `ALLOW_CRAWLERS`: crawlers and bots are blocked by default; set `"true"` to let them in.

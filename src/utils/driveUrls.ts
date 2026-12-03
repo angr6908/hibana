@@ -3,7 +3,7 @@ import type { DriveFile, DriveItem } from '../types'
 /** The file's content hash. It changes whenever the file does, so URLs that carry it never go stale. */
 export const fileVersion = (item: DriveItem): string | undefined => item.file?.hashes?.contentHash
 
-type ThumbnailSize = 'large' | 'medium' | 'small'
+type ThumbnailSize = 'screen' | 'large' | 'medium' | 'small'
 
 function appendProtectedToken(url: string, token?: string | null): string {
   return token ? `${url}${url.includes('?') ? '&' : '?'}token=${token}` : url

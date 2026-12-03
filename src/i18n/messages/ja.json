@@ -50,6 +50,7 @@
   "Error: {{message}}": "エラー：{{message}}",
   "Search failed.": "検索に失敗しました。",
   "Nothing here.": "見つかりませんでした。",
+  "This folder is empty.": "このフォルダは空です。",
   "Search": "検索",
   "Loading EPUB ...": "EPUB を読み込み中…",
   "Loading FLV extension...": "FLV 再生用の拡張機能を読み込み中…",

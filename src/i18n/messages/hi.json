@@ -51,6 +51,7 @@
   "Error: {{message}}": "त्रुटि: {{message}}",
   "Search failed.": "खोज विफल रही।",
   "Nothing here.": "यहाँ कुछ नहीं है।",
+  "This folder is empty.": "यह फ़ोल्डर खाली है।",
   "Search": "खोज",
   "Loading EPUB ...": "EPUB लोड हो रहा है ...",
   "Loading FLV extension...": "FLV एक्सटेंशन लोड हो रहा है...",

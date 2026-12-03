@@ -3,7 +3,9 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { authorizePath, sendDriveError } from '../../utils/apiRoute'
 import { contentDownload, dropboxPath } from '../../utils/dropboxApi'
 
-const sizes = { small: 'w128h128', medium: 'w480h320', large: 'w1024h768' } as const
+// `screen` is the picture at a size that stays sharp anywhere the preview shows it, a fraction of
+// the original's bytes.
+const sizes = { small: 'w128h128', medium: 'w480h320', large: 'w1024h768', screen: 'w2048h1536' } as const
 
 // Dropbox renders thumbnails for images, videos and PDFs; anything else (audio covers, documents)
 // is answered locally so it doesn't spend an API call on a guaranteed failure.
@@ -33,9 +35,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       mode: 'bestfit',
       format: 'jpeg',
     })
-    // Thumbnails are cheap to keep and costly to re-fetch, so let browsers and the CDN hold them.
+    // Thumbnails are cheap to keep and costly to re-fetch, so let browsers and the CDN hold them. An
+    // address carrying the file's version always means the same picture, so it is kept for good and
+    // never asked for again. One without (the poster a page's head requests before it knows the
+    // version) is kept only by this browser and only briefly, so a replaced file never shows an old one.
     if (res.getHeader('Cache-Control') !== 'no-cache') {
-      res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800')
+      const versioned = typeof req.query.v === 'string' && req.query.v !== ''
+      res.setHeader(
+        'Cache-Control',
+        versioned ? 'public, max-age=31536000, s-maxage=31536000, immutable' : 'private, max-age=30',
+      )
     }
     res.setHeader('Content-Type', 'image/jpeg')
     res.status(200).send(Buffer.from(await thumbnail.arrayBuffer()))

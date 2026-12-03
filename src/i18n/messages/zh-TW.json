@@ -50,6 +50,7 @@
   "Error: {{message}}": "錯誤：{{message}}",
   "Search failed.": "搜尋失敗。",
   "Nothing here.": "沒有內容。",
+  "This folder is empty.": "此資料夾是空的。",
   "Search": "搜尋",
   "Loading EPUB ...": "載入 EPUB 中…",
   "Loading FLV extension...": "載入 FLV 擴充工具中…",

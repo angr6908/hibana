@@ -51,6 +51,7 @@
   "Error: {{message}}": "Hata: {{message}}",
   "Search failed.": "Arama başarısız oldu.",
   "Nothing here.": "Burada hiçbir şey yok.",
+  "This folder is empty.": "Bu klasör boş.",
   "Search": "Ara",
   "Loading EPUB ...": "EPUB yükleniyor ...",
   "Loading FLV extension...": "FLV uzantısı yükleniyor...",

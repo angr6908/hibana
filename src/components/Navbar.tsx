@@ -11,7 +11,7 @@ import type { BrandIcons } from '../utils/brandIcons'
 
 import { useI18n } from '../i18n'
 
-import { brandFont } from '../utils/brandFont'
+import { brandFont } from '../utils/siteFonts'
 import { getPublicRuntimeConfig } from '../utils/publicRuntimeConfig'
 import Breadcrumb from './Breadcrumb'
 import SwitchLang from './SwitchLang'
@@ -50,6 +50,17 @@ const Navbar = ({ brandIcons = {}, drive = false }: { brandIcons?: BrandIcons; d
   const [tokenDialogOpen, setTokenDialogOpen] = useState<boolean>()
   const [searchOpen, setSearchOpen] = useState<boolean>()
   const openSearchBox = useCallback(() => setSearchOpen(true), [])
+
+  // Fetch the search dialog's code once the page is idle, so the first open doesn't wait on it.
+  useEffect(() => {
+    const preload = () => void import('./SearchModal')
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(preload, { timeout: 2000 })
+      return () => cancelIdleCallback(id)
+    }
+    const id = setTimeout(preload, 200)
+    return () => clearTimeout(id)
+  }, [])
 
   useEffect(() => {
     const handleSearchHotkey = (event: KeyboardEvent) => {

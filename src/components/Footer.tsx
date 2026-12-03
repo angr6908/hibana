@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n'
-import { brandFont } from '../utils/brandFont'
+import { brandFont } from '../utils/siteFonts'
 import { getPublicRuntimeConfig } from '../utils/publicRuntimeConfig'
 
 const className = `${brandFont.variable} w-full px-4 py-8 text-center text-muted-foreground text-xs [&_a]:link [&_a]:text-foreground [&_.brand]:font-(family-name:--font-brand) [&_.brand]:font-medium [&_.brand]:text-[0.8125rem] [&_.brand]:tracking-[0.01em]`

@@ -7,7 +7,7 @@
  * cached in memory, folders are listed in as few calls as possible, and only one call is made per
  * file or folder view.
  */
-import type { DriveItem } from '../types'
+import type { Dimensions, DriveItem } from '../types'
 import { normalizePath } from './drivePath'
 import { getEnv } from './env'
 import { isHttpError } from './http'
@@ -242,6 +242,37 @@ export function getTemporaryLink(path: string, version?: unknown): Promise<Tempo
     .finally(() => linkRequests.delete(key))
   linkRequests.set(key, request)
   return request
+}
+
+/** Photos and videos, which Dropbox reports dimensions for. It reports none for PNG, GIF or WebP. */
+export const mediaExtension =
+  /\.(jpe?g|heic|heif|tiff?|mp4|m4v|mov|webm|mkv|avi|wmv|flv|3gp|mpe?g|mts|m2ts)$/i
+
+const knownDimensions = new Map<string, { contentHash?: string; dimensions?: Dimensions }>()
+
+async function askDimensions(path: string): Promise<Dimensions | undefined> {
+  type Metadata = { media_info?: { '.tag': string; metadata?: { dimensions?: Partial<Dimensions> } } }
+  const metadata = await rpc<Metadata>('files/get_metadata', { path, include_media_info: true }).catch(() => undefined)
+  const { width, height } = metadata?.media_info?.metadata?.dimensions ?? {}
+  return width && height ? { width, height } : undefined
+}
+
+/**
+ * A photo's or video's dimensions, so a page can hold its exact space before it loads. Asked
+ * alongside `link`, a call of the same speed, so it adds no wait; dimensions already known for the
+ * same content are reused.
+ */
+export async function getDimensions(path: string, link: Promise<TemporaryLink>): Promise<Dimensions | undefined> {
+  const key = path.toLowerCase()
+  const known = knownDimensions.get(key)
+  const asking = known ? undefined : askDimensions(path)
+  const contentHash = (await link).metadata.content_hash
+  if (known && known.contentHash === contentHash) return known.dimensions
+  const dimensions = await (asking ?? askDimensions(path))
+  knownDimensions.delete(key)
+  knownDimensions.set(key, { contentHash, dimensions })
+  if (knownDimensions.size > 5000) knownDimensions.delete(knownDimensions.keys().next().value as string)
+  return dimensions
 }
 
 /** True for the error Dropbox returns when a path is a file but a folder was expected, or vice versa. */

@@ -4,6 +4,7 @@ import { useI18n } from '../i18n'
 import type { DriveItem } from '../types'
 import { getItemPath } from '../utils/drivePath'
 import { formatModifiedDateTime, humanFileSize } from '../utils/fileDetails'
+import { preloadOnIntent } from '../utils/preloadOnIntent'
 import { useItemHover } from '../utils/useItemHover'
 import {
   Checkbox,
@@ -67,6 +68,7 @@ const FolderListLayout = (props: FolderLayoutProps) => {
                 shallow
                 scroll
                 className="col-span-full grid min-w-0 grid-cols-subgrid items-center py-2 md:col-span-3"
+                {...(c.folder ? {} : preloadOnIntent(itemPath))}
               >
                 <FileListItem fileContent={c} />
               </Link>

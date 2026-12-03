@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic'
+import { FolderOpen } from 'lucide-react'
 import { useRouter } from 'next/router'
-import { type FC, type ReactElement, useMemo, useState } from 'react'
+import { type FC, type ReactElement, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useI18n } from '../i18n'
 import type { DriveFile, DriveItem } from '../types'
@@ -14,7 +15,7 @@ import { isSelectableFile, type SelectionState } from './FolderControls'
 import FolderGridLayout from './FolderGridLayout'
 import FolderListLayout from './FolderListLayout'
 import FourOhFour from './FourOhFour'
-import Loading from './Loading'
+import Loading, { StatusMessage } from './Loading'
 import {
   DownloadingToast,
   downloadMultipleFiles,
@@ -34,7 +35,13 @@ const PreviewLoading = () => {
   )
 }
 
-const ImagePreview = dynamic(() => import('./previews/ImagePreview'), { loading: PreviewLoading })
+// A picture shows with no box around it, so it loads with none: just the spinner, where it will appear.
+const PictureLoading = () => {
+  const { t } = useI18n()
+  return <Loading loadingText={t('Loading ...')} delayed />
+}
+
+const ImagePreview = dynamic(() => import('./previews/ImagePreview'), { loading: PictureLoading })
 const TextPreview = dynamic(() => import('./previews/TextPreview'), { loading: PreviewLoading })
 const CodePreview = dynamic(() => import('./previews/CodePreview'), { loading: PreviewLoading })
 const MarkdownPreview = dynamic(() => import('./previews/MarkdownPreview'), { loading: PreviewLoading })
@@ -45,6 +52,21 @@ const PDFPreview = dynamic(() => import('./previews/PDFPreview'), { loading: Pre
 const URLPreview = dynamic(() => import('./previews/URLPreview'), { loading: PreviewLoading })
 const DefaultPreview = dynamic(() => import('./previews/DefaultPreview'), { loading: PreviewLoading })
 const EPUBPreview = dynamic(() => import('./previews/EPUBPreview'), { loading: PreviewLoading, ssr: false })
+
+// Each preview's code, so it can start downloading as soon as the address is known, alongside the
+// file's info, instead of after it. Same modules as above, so the download is shared.
+const previewCode: Partial<Record<FileCategory, () => Promise<unknown>>> = {
+  image: () => import('./previews/ImagePreview'),
+  text: () => import('./previews/TextPreview'),
+  code: () => import('./previews/CodePreview'),
+  markdown: () => import('./previews/MarkdownPreview'),
+  video: () => import('./previews/VideoPreview'),
+  audio: () => import('./previews/AudioPreview'),
+  pdf: () => import('./previews/PDFPreview'),
+  office: () => import('./previews/OfficePreview'),
+  epub: () => import('./previews/EPUBPreview'),
+  url: () => import('./previews/URLPreview'),
+}
 
 type PreviewRenderer = (file: DriveFile, path: string) => ReactElement
 
@@ -87,6 +109,11 @@ const FileListing: FC<{ query?: QueryMap }> = ({ query }) => {
 
   const { data, error, hashedToken } = useProtectedSWR(path)
 
+  useEffect(() => {
+    const category = getFileCategory(basename(path))
+    if (category) void previewCode[category]?.()
+  }, [path])
+
   const folderView = useMemo(() => {
     if (!data?.folder) return null
 
@@ -107,6 +134,7 @@ const FileListing: FC<{ query?: QueryMap }> = ({ query }) => {
     )
   }
   if (!data) {
+    if (getFileCategory(basename(path)) === 'image') return <PictureLoading />
     return (
       <PreviewContainer>
         <Loading loadingText={t('Loading ...')} />
@@ -116,6 +144,18 @@ const FileListing: FC<{ query?: QueryMap }> = ({ query }) => {
 
   if (folderView) {
     const { folderChildren, files, readmeFile } = folderView
+
+    // Same card and line as the loading state, so the one simply turns into the other. Nothing to
+    // list, select or download, so no header and no actions.
+    if (folderChildren.length === 0) {
+      return (
+        <PreviewContainer>
+          <StatusMessage icon={<FolderOpen className="size-4.5 shrink-0" />}>
+            {t('This folder is empty.')}
+          </StatusMessage>
+        </PreviewContainer>
+      )
+    }
     const totalSelected = getSelectionState(files, selected)
     const selectedFiles = files.filter(c => selected[c.id])
 

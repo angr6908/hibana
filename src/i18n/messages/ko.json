@@ -50,6 +50,7 @@
   "Error: {{message}}": "오류: {{message}}",
   "Search failed.": "검색하지 못했습니다.",
   "Nothing here.": "검색 결과가 없습니다.",
+  "This folder is empty.": "이 폴더는 비어 있습니다.",
   "Search": "검색",
   "Loading EPUB ...": "EPUB 불러오는 중…",
   "Loading FLV extension...": "FLV 재생 확장 기능을 불러오는 중…",

@@ -1,16 +1,19 @@
 import { Hotkey } from '@videojs/react'
 import { I18nProvider as PlayerI18n } from '@videojs/react/i18n'
 import { Video, VideoPlayer, VideoSkin } from '@videojs/react/video'
+import { useRouter } from 'next/router'
 import { type FC, useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n'
 import type { DriveFile } from '../../types'
 
 import { labelAudioTracks } from '../../utils/audioTrackNames'
+import { queryToPath } from '../../utils/drivePath'
 import { directFileUrl, fileVersion, rawFileUrl, thumbnailUrl, tracksUrl } from '../../utils/driveUrls'
 import { getExtension, stripExtension } from '../../utils/fileType'
 import { getBaseUrl } from '../../utils/getBaseUrl'
 import type { Mp4Probe } from '../../utils/mp4'
 import { playMp4WithMse } from '../../utils/mseMp4Player'
+import { drawnSize, sameShape } from '../../utils/pictureSize'
 import { useCurrentPathToken } from '../../utils/useCurrentPathToken'
 import DownloadButtonGroup, { DownloadButton } from '../DownloadBtnGtoup'
 import FourOhFour from '../FourOhFour'
@@ -49,7 +52,7 @@ const VideoPlayerView: FC<{
   videoName: string
   videoUrl: string
   ratio: string
-  thumbnail: string
+  thumbnail?: string
   subtitle: string
   isFlv: boolean
   mpegts: any
@@ -272,13 +275,54 @@ const VideoPlayerView: FC<{
   )
 }
 
-const VideoPreview: FC<{ file: DriveFile }> = ({ file }) => {
+/**
+ * On a visit straight to a video's address, the page's head starts loading its poster before the app
+ * has even started (see _document.tsx). That needs no file version, so it is on its way while the
+ * file info still is.
+ */
+function earlyPoster(path: string): HTMLImageElement | undefined {
+  if (typeof window === 'undefined') return undefined
+  const early = (window as any).__HIBANA_POSTER_PREFETCH__
+  return early?.path === path ? early.img : undefined
+}
+
+const isDrawn = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0
+
+const VideoView: FC<{ file: DriveFile }> = ({ file }) => {
   const { asPath, hashedToken } = useCurrentPathToken()
+  const { query } = useRouter()
   const { t } = useI18n()
   const [measured, setMeasured] = useState<{ url: string; width: number; height: number }>()
   const [mpegts, setMpegts] = useState<{ player?: any; error?: Error }>()
 
+  // The poster is whichever is drawn first. After the grid, its thumbnail of this video is already in
+  // the browser: it is the poster at once and gives the player the video's shape. The sharp poster
+  // then replaces it: the one the page's head started early on a direct visit, or the versioned one,
+  // which the browser and the CDN keep for good, whichever is ready first.
+  const smallThumbnail = thumbnailUrl(asPath, 'medium', hashedToken, fileVersion(file))
   const thumbnail = thumbnailUrl(asPath, 'large', hashedToken, fileVersion(file))
+  const [cachedThumbnail] = useState(() => drawnSize(smallThumbnail))
+  const [early] = useState(() => earlyPoster(queryToPath(query)))
+  const earlyUrl = early?.getAttribute('src') ?? undefined
+  const [poster, setPoster] = useState(() =>
+    early && isDrawn(early) ? earlyUrl : cachedThumbnail ? smallThumbnail : undefined,
+  )
+  const sharp = poster !== undefined && (poster === thumbnail || poster === earlyUrl)
+  useEffect(() => {
+    if (sharp) return
+    const versioned = new Image()
+    versioned.onload = () => setPoster(thumbnail)
+    versioned.src = thumbnail
+    const takeEarly = () => setPoster(earlyUrl)
+    if (early) {
+      if (isDrawn(early)) takeEarly()
+      else early.addEventListener('load', takeEarly)
+    }
+    return () => {
+      versioned.onload = null
+      early?.removeEventListener('load', takeEarly)
+    }
+  }, [sharp, thumbnail, early, earlyUrl])
   const subtitle = rawFileUrl(`${stripExtension(asPath)}.vtt`, hashedToken)
   const videoUrl = rawFileUrl(asPath, hashedToken)
   const playbackUrl = directFileUrl(file, asPath, hashedToken)
@@ -297,7 +341,12 @@ const VideoPreview: FC<{ file: DriveFile }> = ({ file }) => {
     )
   }, [isFlv])
 
-  const size = measured?.url === playbackUrl ? measured : { width: 16, height: 9 }
+  // The player takes the video's shape from the first frame: from the cached thumbnail, or else the
+  // size Dropbox reported. The video's own size, once it loads, only changes a shape that was wrong.
+  const expected = cachedThumbnail ?? file.dimensions
+  const loadedSize = measured?.url === playbackUrl ? measured : undefined
+  const size =
+    loadedSize && !(expected && sameShape(loadedSize, expected)) ? loadedSize : (expected ?? { width: 16, height: 9 })
   const ratio = `${size.width} / ${size.height}`
   const columnWidth = size.height >= size.width ? `min(100%, calc(${maxPlayerHeight} * ${ratio}))` : undefined
   const absoluteVideoUrl = rawFileUrl(asPath, hashedToken, getBaseUrl())
@@ -323,7 +372,7 @@ const VideoPreview: FC<{ file: DriveFile }> = ({ file }) => {
           videoName={file.name}
           videoUrl={playbackUrl}
           ratio={ratio}
-          thumbnail={thumbnail}
+          thumbnail={poster}
           subtitle={subtitle}
           isFlv={isFlv}
           mpegts={mpegts?.player}
@@ -344,6 +393,12 @@ const VideoPreview: FC<{ file: DriveFile }> = ({ file }) => {
       </div>
     </div>
   )
+}
+
+// Keyed by the video, so moving to another one starts over with its own poster and shape.
+const VideoPreview: FC<{ file: DriveFile }> = ({ file }) => {
+  const { asPath } = useCurrentPathToken()
+  return <VideoView key={`${asPath}:${fileVersion(file) ?? ''}`} file={file} />
 }
 
 export default VideoPreview

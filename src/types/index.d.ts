@@ -16,8 +16,13 @@ export type DriveItem = {
   folder?: { childCount?: number }
 }
 // A file returned by /api. This object may contain 'video' if the file is a video.
+/** A picture's or video's size in pixels. */
+export type Dimensions = { width: number; height: number }
+
 export type DriveFile = DriveItem & {
   downloadUrl?: string
+  /** For photos and videos: their size, when Dropbox reports it. */
+  dimensions?: Dimensions
   file: { mimeType?: string; hashes?: { contentHash?: string } }
 }
 // API response object for /api/search/?q=<query>. Likewise, this array of items may also contain either files or folders.

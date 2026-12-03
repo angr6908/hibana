@@ -12,11 +12,6 @@ class MyDocument extends Document {
         <Head>
           <meta name="description" content="hibana" />
           <link rel="icon" href={siteConfig.icon} />
-          <link rel="preconnect" href="https://fonts.googleapis.com" />
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-          {siteConfig.googleFontLinks.map(link => (
-            <link key={link} rel="stylesheet" href={link} />
-          ))}
           <script
             dangerouslySetInnerHTML={{
               __html: `window.__HIBANA_PUBLIC_CONFIG__=${serializedPublicRuntimeConfig};`,
@@ -27,7 +22,9 @@ class MyDocument extends Document {
             JS bundle download instead of only after hydration. SWR's fetcher adopts this in-flight
             promise (see consumeListPrefetch), so the exact same request just starts sooner — no
             change to caching, freshness, or server load. Skipped for protected routes (their request
-            needs a client token this early script can't hash).
+            needs a client token this early script can't hash). For a video it also starts the poster,
+            which needs no file version (see earlyPoster in VideoPreview). These scripts come before
+            every stylesheet: a browser holds back a script until the stylesheets above it have loaded.
           */}
           <script
             dangerouslySetInnerHTML={{
@@ -37,9 +34,19 @@ var apiPath='/'+p.split('/').filter(Boolean).map(function(s){return encodeURICom
 var routes=(window.__HIBANA_PUBLIC_CONFIG__||{}).protectedRoutes||[];
 if(routes.some(function(r){return r&&apiPath.startsWith(r.split('/').map(encodeURIComponent).join('/'))}))return;
 window.__HIBANA_LIST_PREFETCH__={path:apiPath,promise:fetch('/api/?path='+apiPath,{headers:{accept:'application/json'}}).then(function(res){if(!res.ok)throw new Error(String(res.status));return res.json()})};
+if(/\\.(mp4|webm|mkv|mov|avi|flv)$/i.test(apiPath)){var img=new Image();img.src='/api/thumbnail/?path='+apiPath+'&size=large';window.__HIBANA_POSTER_PREFETCH__={path:apiPath,img:img};}
 }catch(e){}})();`,
             }}
           />
+          {siteConfig.googleFontLinks.length > 0 && (
+            <>
+              <link rel="preconnect" href="https://fonts.googleapis.com" />
+              <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+            </>
+          )}
+          {siteConfig.googleFontLinks.map(link => (
+            <link key={link} rel="stylesheet" href={link} />
+          ))}
         </Head>
         <body>
           <Main />
